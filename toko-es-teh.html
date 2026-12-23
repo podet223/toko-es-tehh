@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teh Jumbo Kita: Pesan Es Teh</title>
+<meta name="claude:search" content="Website toko es teh berbahasa Indonesia. Pilih menu, atur ukuran, gula, es, dan topping, masukkan keranjang, lalu pesan lewat simulasi checkout dan lihat riwayat pesanan.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f8ee;--card:#fff;--ink:#3a2012;--mute:#7b665a;--line:#d3e3cc;--tea:#b5561c;--leaf:#1f6b45;--lemon:#ffd43b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c130d;--card:#2b1e15;--ink:#f7ecdf;--mute:#c3ac9b;--line:#4a372a;--tea:#f29a55;--leaf:#76d3a2;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c130d;--card:#2b1e15;--ink:#f7ecdf;--mute:#c3ac9b;--line:#4a372a;--tea:#f29a55;--leaf:#76d3a2;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 'Baloo 2',sans-serif}
+header,main{max-width:960px;margin:auto;padding:14px}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header b{font-size:1.7rem;color:var(--leaf);margin-right:auto}
+h1,h2,h3{line-height:1.15;margin:0 0 10px}h1{font-size:2.4rem;color:var(--tea)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 12px;max-width:100%}
+button{cursor:pointer;font-weight:700}.p,[aria-current=page]{background:var(--lemon);border-color:var(--lemon);color:#3a2012}
+:focus-visible{outline:3px solid var(--tea);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+label{display:grid;gap:3px;margin-bottom:8px}
+.glass{width:110px;height:150px;margin:0 auto 10px;border:4px solid var(--ink);border-top:0;border-radius:4px 4px 28px 28px;position:relative;overflow:hidden}
+.liq{position:absolute;inset:auto 0 0;height:85%;transition:height .3s}
+.ice{position:absolute;width:30px;height:30px;border-radius:7px;background:#ffffffa0;transform:rotate(18deg)}
+.bob{position:absolute;bottom:4px;left:8px;right:8px;height:22px;background:radial-gradient(circle,#2b160b 6px,transparent 7px) 0 0/19px 18px}
+.m{color:var(--mute)}.bad{color:#d33}
+</style></head><body>
+<header><b>Teh Jumbo Kita</b><span id="nav" class="row"></span><button id="theme" aria-label="Ganti tema">◐</button></header>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),app=$('#app');
+const WA=''; // isi nomor WhatsApp toko, contoh: 6281234567890
+const MENU=[['Es Teh Original',4000,'#a94a16','Teh'],['Es Teh Manis Jasmine',5000,'#c98a22','Teh'],['Es Teh Lemon',7000,'#e0a615','Buah'],['Es Teh Leci',8000,'#d9786a','Buah'],['Es Teh Susu',9000,'#c99a6b','Susu'],['Es Teh Tarik',10000,'#b47a45','Susu'],['Es Teh Hijau',8000,'#7ea33a','Susu'],['Es Teh Mangga',9000,'#f09a12','Buah']];
+const SIZE={Reguler:0,Jumbo:3000,'Super jumbo':6000},TOP={'Tanpa topping':0,Boba:3000,'Nata de coco':2000,'Cincau':2000,'Jeli':2000},PROMO={SEGAR10:.1};
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+let cart=load('cart'),orders=load('orders'),cat='Semua',find='';
+const save=()=>{try{localStorage.setItem('cart',JSON.stringify(cart));localStorage.setItem('orders',JSON.stringify(orders))}catch(e){}};
+const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${k}${v?' +'+rp(v):''}</option>`).join('');
+const glass=(c,h=85,ice=3,bob=false)=>`<div class="glass"><div class="liq" style="height:${h}%;background:${c}"></div>${[[18,45],[58,62],[30,88]].slice(0,ice).map(p=>`<i class="ice" style="left:${p[0]}px;top:${p[1]}px"></i>`).join('')}${bob?'<div class="bob"></div>':''}</div>`;
+function menu(){
+ app.innerHTML=`<h1>Haus? Racik es tehmu.</h1><div class="row box"><input id="cari" placeholder="Cari menu" aria-label="Cari menu" value="${esc(find)}"><span>${['Semua','Teh','Buah','Susu'].map(c=>`<button data-c="${c}" class="${c==cat?'p':''}">${c}</button>`).join(' ')}</span></div><div class="grid" id="list"></div>`;
+ const list=()=>{$('#list').innerHTML=MENU.map((m,i)=>(cat=='Semua'||m[3]==cat)&&m[0].toLowerCase().includes(find.toLowerCase())?`<div class="box">${glass(m[2])}<h3>${m[0]}</h3><div class="row"><b>${rp(m[1])}</b><button class="p" data-i="${i}">Racik</button></div></div>`:'').join('')||'<p>Menu tidak ditemukan.</p>';all('[data-i]').forEach(b=>b.onclick=()=>racik(+b.dataset.i))};
+ $('#cari').oninput=e=>{find=e.target.value;list()};all('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;menu()});list();
+}
+function racik(i){
+ const m=MENU[i];
+ app.innerHTML=`<button id="back">Kembali</button><div class="box"><h2>${m[0]}</h2><div id="g"></div>
+ <label>Ukuran<select id="s">${opts(SIZE)}</select></label><label>Gula<select id="gu"><option>Normal</option><option>Sedikit</option><option>Tanpa gula</option><option>Ekstra manis</option></select></label>
+ <label>Es<select id="es"><option value="3">Normal</option><option value="1">Sedikit</option><option value="0">Tanpa es</option></select></label><label>Topping<select id="t">${opts(TOP)}</select></label>
+ <label>Jumlah<input type="number" id="n" min="1" max="50" value="1"></label><button class="p" id="add"></button></div>`;
+ const price=()=>m[1]+SIZE[$('#s').value]+TOP[$('#t').value],qty=()=>Math.min(50,Math.max(1,Math.floor($('#n').value)||1));
+ const upd=()=>{$('#g').innerHTML=glass(m[2],{Reguler:65,Jumbo:80,'Super jumbo':95}[$('#s').value],+$('#es').value,$('#t').value!='Tanpa topping');$('#add').textContent='Masukkan keranjang, '+rp(price()*qty())};
+ all('select,#n').forEach(e=>e.oninput=upd);upd();$('#back').onclick=menu;
+ $('#add').onclick=()=>{cart.push({nama:m[0],ket:`${$('#s').value}, gula ${$('#gu').value.toLowerCase()}, es ${$('#es').selectedOptions[0].text.toLowerCase()}, ${$('#t').value.toLowerCase()}`,h:price(),n:qty()});save();location.hash='keranjang'};
+}
+function keranjang(){
+ if(!cart.length){app.innerHTML='<h1>Keranjang</h1><div class="box">Keranjang masih kosong. <a href="#menu">Pilih es teh</a>.</div>';return}
+ app.innerHTML=`<h1>Keranjang</h1>${cart.map((c,i)=>`<div class="box row"><div><b>${c.nama}</b><br><span class="m">${c.ket}</span></div><div><button data-d="-1" data-i="${i}" aria-label="Kurangi">−</button> ${c.n} <button data-d="1" data-i="${i}" aria-label="Tambah">+</button> <b>${rp(c.h*c.n)}</b></div></div>`).join('')}
+ <div class="box"><label>Nama<input id="nm" maxlength="40"></label><label>Cara terima<select id="kirim"><option value="0">Ambil di toko</option><option value="5000">Antar, ongkir ${rp(5000)}</option></select></label><label>Alamat (jika diantar)<input id="al"></label><label>Catatan<input id="note"></label><label>Pembayaran<select id="pay"><option>Tunai</option><option>QRIS</option><option>Transfer bank</option></select></label><label>Kode promo (coba SEGAR10)<input id="pr"></label><h2 id="tot"></h2><p class="bad" id="err" role="alert"></p><button class="p" id="buy">Buat pesanan</button></div>`;
+ all('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;cart[i].n+=+b.dataset.d;if(cart[i].n<1)cart.splice(i,1);save();route()});
+ const total=()=>cart.reduce((a,c)=>a+c.h*c.n,0)*(1-(PROMO[$('#pr').value.trim().toUpperCase()]||0))+ +$('#kirim').value;
+ const upd=()=>$('#tot').textContent='Total '+rp(total());$('#pr').oninput=$('#kirim').onchange=upd;upd();
+ $('#buy').onclick=()=>{const nama=$('#nm').value.trim(),antar=+$('#kirim').value,al=$('#al').value.trim(),pr=$('#pr').value.trim().toUpperCase();
+  const e=!nama?'Isi nama dulu.':antar&&!al?'Isi alamat pengantaran.':pr&&!PROMO[pr]?'Kode promo tidak dikenal.':'';if(e){$('#err').textContent=e;return}
+  orders.unshift({id:'TJ'+String(Date.now()).slice(-5),nama,al:antar?al:'Ambil di toko',note:$('#note').value,pay:$('#pay').value,total:total(),items:cart.map(c=>`${c.n}x ${c.nama} (${c.ket})`),t:Date.now()});cart=[];save();location.hash='pesanan'};
+}
+function pesanan(){
+ app.innerHTML='<h1>Pesanan saya</h1>'+(orders.map(o=>{const mnt=(Date.now()-o.t)/6e4,st=mnt<2?'Diterima':mnt<8?'Sedang diracik':'Selesai';const txt=`Pesanan ${o.id} dari ${o.nama}\n${o.items.join('\n')}\nTotal ${rp(o.total)} (${o.pay})\n${o.al}\n${o.note}`;return`<div class="box"><div class="row"><h3>${o.id}</h3><b>${st} (simulasi)</b></div><p>${o.items.join('<br>')}</p><p class="m">${esc(o.nama)}, ${esc(o.al)}, ${o.pay}</p><div class="row"><b>${rp(o.total)}</b>${WA?`<a href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Kirim ke WhatsApp</a>`:''}</div></div>`}).join('')||'<div class="box">Belum ada pesanan.</div>');
+}
+function info(){app.innerHTML='<h1>Info toko</h1><div class="box"><h3>Jam buka</h3><p>Setiap hari, 09.00 sampai 21.00.</p><h3>Pengantaran</h3><p>Ongkir rata Rp5.000 untuk area sekitar toko.</p><h3>Pembayaran</h3><p>Tunai, QRIS, atau transfer. Di versi contoh ini belum ada uang yang diproses.</p></div>'}
+const V={menu:['Menu',menu],keranjang:['Keranjang',keranjang],pesanan:['Pesanan',pesanan],info:['Info',info]};
+function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'menu';$('#nav').innerHTML=Object.keys(V).map(k=>`<button data-v="${k}" ${k==v?'aria-current="page"':''}>${V[k][0]}${k=='keranjang'&&cart.length?' ('+cart.reduce((a,c)=>a+c.n,0)+')':''}</button>`).join('');all('[data-v]').forEach(b=>b.onclick=()=>{if(location.hash=='#'+b.dataset.v)route();else location.hash=b.dataset.v});V[v][1]()}
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
+onhashchange=route;route();
+</script></body></html>
