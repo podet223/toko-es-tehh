@@ -30,7 +30,7 @@ label{display:grid;gap:3px;margin-bottom:8px}
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),app=$('#app');
 const WA=''; // isi nomor WhatsApp toko, contoh: 6281234567890
 const MENU=[['Es Teh Original',4000,'#a94a16','Teh'],['Es Teh Manis Jasmine',5000,'#c98a22','Teh'],['Es Teh Lemon',7000,'#e0a615','Buah'],['Es Teh Leci',8000,'#d9786a','Buah'],['Es Teh Susu',9000,'#c99a6b','Susu'],['Es Teh Tarik',10000,'#b47a45','Susu'],['Es Teh Hijau',8000,'#7ea33a','Susu'],['Es Teh Mangga',9000,'#f09a12','Buah']];
-const SIZE={Reguler:0,Jumbo:3000,'Super jumbo':6000},TOP={'Tanpa topping':0,Boba:3000,'Nata de coco':2000,'Cincau':2000,'Jeli':2000},PROMO={SEGAR10:.1};
+const SIZE={Jumbo:3000,'Super jumbo':6000},TOP={'Tanpa topping':0,Boba:3000,'Nata de coco':2000,'Cincau':2000,'Jeli':2000},PROMO={SEGAR10:.1};
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
@@ -68,7 +68,7 @@ function keranjang(){
 function pesanan(){
  app.innerHTML='<h1>Pesanan saya</h1>'+(orders.map(o=>{const mnt=(Date.now()-o.t)/6e4,st=mnt<2?'Diterima':mnt<8?'Sedang diracik':'Selesai';const txt=`Pesanan ${o.id} dari ${o.nama}\n${o.items.join('\n')}\nTotal ${rp(o.total)} (${o.pay})\n${o.al}\n${o.note}`;return`<div class="box"><div class="row"><h3>${o.id}</h3><b>${st} (simulasi)</b></div><p>${o.items.join('<br>')}</p><p class="m">${esc(o.nama)}, ${esc(o.al)}, ${o.pay}</p><div class="row"><b>${rp(o.total)}</b>${WA?`<a href="https://wa.me/${WA}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Kirim ke WhatsApp</a>`:''}</div></div>`}).join('')||'<div class="box">Belum ada pesanan.</div>');
 }
-function info(){app.innerHTML='<h1>Info toko</h1><div class="box"><h3>Jam buka</h3><p>Setiap hari, 09.00 sampai 21.00.</p><h3>Pengantaran</h3><p>Ongkir rata Rp5.000 untuk area sekitar toko.</p><h3>Pembayaran</h3><p>Tunai, QRIS, atau transfer. Di versi contoh ini belum ada uang yang diproses.</p></div>'}
+function info(){app.innerHTML='<h1>Info toko</h1><div class="box"><h3>Jam buka</h3><p>Setiap sabtu dan minggu, 15.00 sampai 18.00.</p><h3>Pengantaran</h3><p>Ongkir rata Rp5.000 untuk area sekitar toko.</p><h3>Pembayaran</h3><p>Tunai, QRIS, atau transfer. Di versi contoh ini belum ada uang yang diproses.</p></div>'}
 const V={menu:['Menu',menu],keranjang:['Keranjang',keranjang],pesanan:['Pesanan',pesanan],info:['Info',info]};
 function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'menu';$('#nav').innerHTML=Object.keys(V).map(k=>`<button data-v="${k}" ${k==v?'aria-current="page"':''}>${V[k][0]}${k=='keranjang'&&cart.length?' ('+cart.reduce((a,c)=>a+c.n,0)+')':''}</button>`).join('');all('[data-v]').forEach(b=>b.onclick=()=>{if(location.hash=='#'+b.dataset.v)route();else location.hash=b.dataset.v});V[v][1]()}
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=d?'light':'dark'};
